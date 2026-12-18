@@ -232,6 +232,12 @@ python agent_cli.py          # chat mode
 
 Set `MLB_AGENT_MODEL` to use a different Ollama model.
 
+**Odds API key.** Live odds need a free key from [The Odds API](https://the-odds-api.com). Set it in your shell; never commit it:
+
+```bash
+export ODDS_API_KEY="your-key"
+```
+
 **Design choices**
 - Tool results go back to the LLM as data; the system prompt tells it to ignore instructions inside them.
 - A failed data source returns an error to the LLM instead of crashing, and the loop stops after 8 tool calls.

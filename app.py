@@ -1087,7 +1087,7 @@ def opponent_k_adjustment(opponent_team):
 # Each request decrements `x-requests-remaining` in the response headers.
 # ---------------------------------------------------------------------------
 
-ODDS_API_KEY     = "106ca720e4697cbd824d8919edc12713"
+ODDS_API_KEY     = os.environ.get("ODDS_API_KEY", "")  # set in your shell; never commit a key
 ODDS_API_BASE    = "https://api.the-odds-api.com/v4"
 ODDS_API_SPORT   = "baseball_mlb"
 ODDS_API_BOOK    = "draftkings"   # anchor book — keep parity with previous scrape
