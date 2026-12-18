@@ -200,3 +200,41 @@ Potential future enhancements include:
 Vignesh Thallam
 Computational Modeling & Data Analytics
 Virginia Tech
+
+---
+
+## AI Agent (ask the model questions in plain English)
+
+`mlb_agent/` turns the model into an AI agent. A local LLM decides which tools to call, reads the results, and answers with numbers that come only from the model, never made up.
+
+```
+you> Is there value on the Yankees at -140 against Boston tonight?
+  -> get_games({})
+  -> predict_moneyline({"team": "NYY", "opponent": "BOS", "american_odds": -140})
+  -> model_track_record({})
+```
+
+| Tool | What it runs |
+|---|---|
+| `get_games` | MLB Stats API schedule with probable starters |
+| `get_moneyline_odds` | DraftKings moneylines (The Odds API) |
+| `predict_moneyline` | the book-anchored moneyline model in `app.py`: win probability, edge, EV, label, top factors |
+| `project_strikeouts` | pitcher strikeout projection vs a sportsbook line |
+| `model_track_record` | 2025 backtest: 2,432 games, 55.3% accuracy, with the look-ahead caveat |
+
+**Free to run.** The agent uses [Ollama](https://ollama.com) with a local model, so there is no API key and no cost:
+
+```bash
+ollama pull qwen2.5:3b
+python agent_cli.py "Project Gerrit Cole's strikeouts against Boston on a 6.5 line" -v
+python agent_cli.py          # chat mode
+```
+
+Set `MLB_AGENT_MODEL` to use a different Ollama model.
+
+**Design choices**
+- Tool results go back to the LLM as data; the system prompt tells it to ignore instructions inside them.
+- A failed data source returns an error to the LLM instead of crashing, and the loop stops after 8 tool calls.
+- When it gives a pick, the agent also reports the backtest record and its caveat.
+
+**Tests.** `python -m unittest discover tests` runs 13 offline tests with a scripted LLM and a fake data backend (no network, no keys). They cover multi-step tool use, error handling, the step limit, and the Ollama request format.

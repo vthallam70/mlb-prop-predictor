@@ -734,6 +734,8 @@ def get_statcast_data(start_date, end_date):
 def calculate_team_ops_vs_hand(team_abbrev, pitcher_hand):
     data         = get_statcast_data(recent_start, recent_end).copy()
     team_abbrev  = team_abbrev.upper()
+    if data.empty or "events" not in data.columns:
+        return 0.700  # no Statcast rows (offseason or no games yet)
     pitcher_hand = pitcher_hand.upper()
 
     if "batting_team" not in data.columns:
@@ -768,6 +770,8 @@ def calculate_team_ops_vs_hand(team_abbrev, pitcher_hand):
 def late_inning_runs_allowed(start_date, end_date, selected_team):
     data          = get_statcast_data(start_date, end_date)
     selected_team = selected_team.upper()
+    if data is None or data.empty or "inning" not in data.columns:
+        return 1.5  # no Statcast rows (offseason or no games yet)
     late          = data[data["inning"].between(7, 9)].copy()
     if late.empty:
         return 1.5
